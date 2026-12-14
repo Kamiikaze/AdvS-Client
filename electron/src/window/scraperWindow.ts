@@ -56,6 +56,7 @@ export default async function scraperWindow(
       // Wait for navigation to complete (including JavaScript redirection if applicable)
       await new Promise((resFinished) => {
         window.webContents.once('did-finish-load', () => resFinished(true));
+        setTimeout(() => resFinished(true), 3 * 1000);
       });
       console.log('Done loading page.');
 

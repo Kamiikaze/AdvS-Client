@@ -246,12 +246,15 @@ export default defineComponent({
       );
     },
     uniqueHosters() {
+      const blacklistedHosters = ['doodstream', 'filemoon'];
       if (this.uniqueLanguages.length === 0) {
         return [];
       }
       // find unique hosters by language
       const hosters = this.episodeHosters.filter(
-        (hoster) => hoster.hoster_language === this.selections.language
+        (hoster) =>
+          hoster.hoster_language === this.selections.language &&
+          !blacklistedHosters.includes(hoster.hoster_key)
       );
       return Array.from(
         new Set(

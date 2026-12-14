@@ -64,8 +64,7 @@ export default class MainModule extends BaseKernelModule<
       await checkUpdate(
         this,
         app.getVersion(),
-        store.get(StoreGlobal.GLOBAL_PATH_TEMP)!,
-        'update.exe'
+        store.get(StoreGlobal.GLOBAL_PATH_TEMP)!
       );
     }
   }

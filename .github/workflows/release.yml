@@ -15,7 +15,13 @@ jobs:
 
     strategy:
       matrix:
-        os: [windows-latest]
+        include:
+          - os: windows-latest
+            artifacts: electron/out/make/squirrel.windows/x64/*.exe
+          - os: ubuntu-latest
+            artifacts: |
+              electron/out/make/zip/linux/x64/*.zip
+              electron/out/make/deb/x64/*.deb
 
     steps:
       - name: Checkout repository
@@ -53,7 +59,8 @@ jobs:
         uses: actions/upload-artifact@v5
         with:
           name: ${{ matrix.os }}-build
-          path: electron/out/make/squirrel.windows/x64/*.exe
+          path: ${{ matrix.artifacts }}
+          if-no-files-found: error
 
   release:
     name: Create GitHub Release

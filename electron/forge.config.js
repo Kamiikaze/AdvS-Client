@@ -46,6 +46,20 @@ module.exports = {
       name: '@electron-forge/maker-zip'
     },
     {
+      name: '@electron-forge/maker-deb',
+      platforms: ['linux'],
+      config: {
+        options: {
+          name: 'advs-client',
+          productName: 'AdvS-Client',
+          bin: 'AdvS-Client',
+          description: 'A modern desktop streaming client built with Electron and Vue.js',
+          maintainer: 'Kamikaze',
+          icon: './res/img/icon.png',
+        },
+      },
+    },
+    {
       platforms: ['win32'],
       name: '@electron-forge/maker-squirrel',
       config: {

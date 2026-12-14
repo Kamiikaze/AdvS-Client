@@ -9,8 +9,62 @@
       <div ref="player-controls-top" class="player-controls-top px-2 py-2">
         <div class="video-title">
           <span class="text-disabled">{{ options.showName }}</span>
-          <span>{{ options.videoTitle }}</span>
+          <span class="text-center">{{ options.videoTitle }}</span>
         </div>
+      </div>
+
+      <div
+        v-show="showOverlayControls"
+        ref="player-controls-center"
+        class="player-controls-center px-2 py-2"
+      >
+        <v-row class="align-center">
+          <v-col>
+            <PlayerButton
+              icon="mdi-rewind-10"
+              variant="elevated"
+              color="#00000050"
+              size="35"
+              @click="player.currentTime -= 10"
+            />
+          </v-col>
+          <v-col>
+            <PlayerButton
+              icon="mdi-rewind-30"
+              variant="elevated"
+              color="#00000050"
+              size="35"
+              @click="player.currentTime -= 30"
+            />
+          </v-col>
+          <v-col>
+            <PlayerButton
+              :icon="'mdi-' + (isPlaying ? 'pause' : 'play')"
+              variant="elevated"
+              color="#00000080"
+              size="60"
+              @click="playPause"
+            />
+          </v-col>
+          <v-col>
+            <PlayerButton
+              icon="mdi-fast-forward-30"
+              variant="elevated"
+              color="#00000050"
+              size="35"
+              @click="player.currentTime += 30"
+            />
+          </v-col>
+          <v-col>
+            <PlayerButton
+              icon="mdi-fast-forward-10"
+              variant="elevated"
+              color="#00000050"
+              size="35"
+              @click="player.currentTime += 10"
+            />
+          </v-col>
+        </v-row>
       </div>
 
       <div ref="player-controls-bottom" class="player-controls-bottom">
@@ -159,6 +213,17 @@
             @click="[(showInactiveSettings = true), toggleSettings()]"
           >
             Inaktivität
+          </v-list-item>
+
+          <v-list-item
+            prepend-icon="mdi-play-box-outline"
+            link
+            @click="[
+              (showOverlayControls = !showOverlayControls),
+              toggleSettings(),
+            ]"
+          >
+            Overlay-Steuerung umschalten
           </v-list-item>
         </v-list>
       </div>
@@ -360,6 +425,7 @@ export default defineComponent({
     controlsPersistent: false,
     hideControlsTimeout: 0,
     hideVolumeHintTimieout: 0,
+    showOverlayControls: false,
     nextUpTimeout: 0,
     nextUpShown: false,
     saveProgressIntervalId: 0,
@@ -377,6 +443,7 @@ export default defineComponent({
     elementRefs: {
       videoPlayer: {} as HTMLVideoElement,
       controlTop: {} as HTMLElement,
+      controlCenter: {} as HTMLElement,
       controlBottom: {} as HTMLElement,
       progressBar: {} as HTMLElement,
       progressBarTooltip: {} as HTMLElement,
@@ -622,12 +689,14 @@ export default defineComponent({
     },
     hideControlsHandler(type: string) {
       const topControls = this.elementRefs.controlTop;
+      const centerControls = this.elementRefs.controlCenter;
       const bottomControls = this.elementRefs.controlBottom;
       const nextUp = this.elementRefs.nextUp;
 
       if (topControls && bottomControls) {
         if (!this.controlsPersistent && type === 'hide' && this.isPlaying) {
           topControls.style.transform = 'translateY(-100%)';
+          centerControls.style.opacity = '0';
           bottomControls.style.transform = 'translateY(100%)';
           this.controlsHidden = true;
           this.player.style.cursor = 'none';
@@ -635,6 +704,7 @@ export default defineComponent({
           nextUp.style.transform = 'translateX(100%)';
         } else {
           topControls.style.transform = 'translateY(0%)';
+          centerControls.style.opacity = '1';
           bottomControls.style.transform = 'translateY(0%)';
           this.controlsHidden = false;
           this.player.style.cursor = 'pointer';
@@ -801,6 +871,7 @@ export default defineComponent({
               this.player.play();
             }
             this.isLoading.player = false;
+            this.elementRefs.controlCenter.style.opacity = '1';
             this.lastPosition = this.getLastVideoPosition();
             this.externalUpdateDone = false;
             this.updateMediaSession();
@@ -1004,6 +1075,7 @@ export default defineComponent({
     this.elementRefs = {
       videoPlayer: this.$refs.player as HTMLVideoElement,
       controlTop: this.$refs['player-controls-top'] as HTMLElement,
+      controlCenter: this.$refs['player-controls-center'] as HTMLElement,
       controlBottom: this.$refs['player-controls-bottom'] as HTMLElement,
       progressBar: this.$refs['player-progress'] as HTMLElement,
       progressBarTooltip: this.$refs['player-progress-tooltip'] as HTMLElement,
@@ -1193,6 +1265,20 @@ export default defineComponent({
     opacity: 0;
     transform: scale(0.9);
   }
+}
+
+.player-controls-center {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  margin: auto;
+  width: fit-content;
+  height: fit-content;
+  z-index: 20;
+  opacity: 0;
+  transition: opacity 0.5s;
 }
 
 .player-controls-bottom {

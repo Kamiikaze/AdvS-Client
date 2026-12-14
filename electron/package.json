@@ -61,5 +61,10 @@
     "ts-loader": "9.5.4",
     "ts-node": "10.9.2",
     "typescript": "5.8.3"
+  },
+  "allowScripts": {
+    "better-sqlite3@12.4.1": true,
+    "electron@38.6.0": true,
+    "electron-winstaller@5.4.0": true
   }
 }

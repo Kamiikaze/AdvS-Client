@@ -83,19 +83,20 @@ export default class MainClient extends BaseClient<IKernel, MainDB> {
 
       return genres
         .map((genre) => {
-          const genreName = genre
-            .querySelector(AniworldElementSelector.SHOW_LIST.GENRE.NAME)!
-            .textContent?.trim();
-          return genre
+          const genreName = genre.textContent?.trim();
+
+          const shows = genre.parentNode.nextElementSibling!;
+
+          return shows
             .querySelectorAll(AniworldElementSelector.SHOW_LIST.SHOW)
             .map((el) => ({
               name: el.textContent!.trim(),
               genre: genreName,
               type,
-              slug: el.getAttribute('href')!.replace(`/${type}/stream/`, ''),
+              slug: el.getAttribute('href')!.replace(`/${type}/`, ''),
               meta: {
                 alternativeTitles:
-                  el.getAttribute('data-alternative-title') || '',
+                  el.parentNode.getAttribute('data-search')?.trim() || '',
               },
             }));
         })
@@ -140,10 +141,7 @@ export default class MainClient extends BaseClient<IKernel, MainDB> {
 
     const baseUrl =
       showType === 'anime' ? 'https://aniworld.to' : 'https://serienstream.to';
-    const prePath =
-      showType === 'anime'
-        ? `${showType}/stream/${showSlug}`
-        : `${showType}/${showSlug}`;
+    const prePath = `${showType}/${showSlug}`;
 
     const response = await axiosGet(`${baseUrl}/${prePath}/staffel-1`);
     if (!response) {
@@ -155,7 +153,6 @@ export default class MainClient extends BaseClient<IKernel, MainDB> {
     let seasonsSelector;
     let episodesSelector;
     let showMetaSelector;
-    let imdbSelector;
     let startYear;
     let endYear;
     let imdbId;
@@ -165,15 +162,16 @@ export default class MainClient extends BaseClient<IKernel, MainDB> {
     if (showType === 'anime') {
       seasonsSelector = AniworldElementSelector.SHOW.SEASON_LIST;
       episodesSelector = AniworldElementSelector.SHOW.EPISODE_LIST;
-      showMetaSelector = AniworldElementSelector.SHOW.YEARS;
-      imdbSelector = AniworldElementSelector.SHOW.IMDB;
+      showMetaSelector = AniworldElementSelector.SHOW.META;
 
-      [startYear, endYear] = showBody
-        .querySelectorAll(showMetaSelector)
-        .map((el) => el.textContent);
+      const showMeta = showBody.querySelectorAll(showMetaSelector);
 
-      imdbId =
-        showBody.querySelector(imdbSelector)?.getAttribute('data-imdb') || null;
+      startYear = showMeta[0].textContent;
+      endYear = showMeta[1].textContent;
+
+      const href = showMeta[2]?.getAttribute('href') ?? '';
+      const match = href.match(/title\/(tt\d+)\//);
+      imdbId = match?.[1] ?? null;
 
       episodeNameSelector =
         AniworldElementSelector.SHOW.SEASON_PAGE.EPISODE_NAME;
@@ -195,7 +193,7 @@ export default class MainClient extends BaseClient<IKernel, MainDB> {
 
     const seasonList = showBody
       .querySelectorAll(seasonsSelector)
-      .map((s) => (s.textContent === 'Filme' ? '0' : s.textContent.trim()));
+      .map((s) => s.getAttribute('data-season-pill')!.toString());
 
     const episodes: Episode[] = [];
 
@@ -216,7 +214,11 @@ export default class MainClient extends BaseClient<IKernel, MainDB> {
           .map((el) => {
             const epNum =
               showType === 'anime'
-                ? el.textContent.trim()
+                ? el
+                    .querySelector(
+                      AniworldElementSelector.SHOW.SEASON_PAGE.EPISODE_NUMBER
+                    )!
+                    .textContent.trim()
                 : el
                     .querySelector(
                       StoElementSelector.SHOW.SEASON_PAGE.EPISODE_NUMBER
@@ -322,16 +324,10 @@ export default class MainClient extends BaseClient<IKernel, MainDB> {
   async fetchEpisodeHosters(body: njsParserReturn, epId: string, type: string) {
     const episodeHosters: EpisodeHosters[] = [];
 
-    let hosterListSelector;
-    let hosterNameSelector;
-
-    if (type === 'anime') {
-      hosterListSelector = AniworldElementSelector.EPISODE.HOSTER.LIST;
-      hosterNameSelector = AniworldElementSelector.EPISODE.HOSTER.NAME;
-    } else {
-      hosterListSelector = StoElementSelector.EPISODE.HOSTER.LIST;
-      hosterNameSelector = StoElementSelector.EPISODE.HOSTER.NAME;
-    }
+    const hosterListSelector =
+      type === 'anime'
+        ? AniworldElementSelector.EPISODE.HOSTER.LIST
+        : StoElementSelector.EPISODE.HOSTER.LIST;
 
     const hosterElements = body.querySelectorAll(hosterListSelector);
 
@@ -344,23 +340,13 @@ export default class MainClient extends BaseClient<IKernel, MainDB> {
 
     const hosterPromises = Array.from(hosterElements).map(async (host) => {
       const linkId = host.getAttribute('data-link-id');
-      const name =
-        type === 'anime'
-          ? host.querySelector(hosterNameSelector)!.textContent.trim()
-          : host.getAttribute('data-provider-name');
-
-      const language =
-        type === 'anime'
-          ? (host.getAttribute('data-lang-key') as HosterLanguage)
-          : (host.getAttribute('data-language-id') as HosterLanguage);
+      const name = host.getAttribute('data-provider-name');
+      const language = host.getAttribute('data-language-id') as HosterLanguage;
 
       if (linkId && name && language) {
-        const redirectUrl =
-          type === 'anime'
-            ? `${MainClient.getBaseUrl(type)}/redirect/${linkId}`
-            : `${MainClient.getBaseUrl(type)}${host.getAttribute(
-                'data-play-url'
-              )}`;
+        const redirectUrl = `${MainClient.getBaseUrl(type)}${host.getAttribute(
+          'data-play-url'
+        )}`;
 
         return new EpisodeHosters({
           episode_id: epId,

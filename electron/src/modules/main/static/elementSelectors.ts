@@ -1,25 +1,24 @@
 export const AniworldElementSelector = {
   EPISODE: {
-    DESCRIPTION: '.hosterSiteTitle .descriptionSpoiler',
+    DESCRIPTION: '.text-body',
     HOSTER: {
-      LIST: '.hosterSiteVideo ul li',
-      NAME: 'h4',
+      LIST: '.hb-host-li button',
     },
   },
   SHOW_LIST: {
     GENRE: {
-      LIST: '.genre',
-      NAME: 'h3',
+      LIST: 'h3.h5',
     },
     SHOW: 'li a',
   },
   SHOW: {
-    SEASON_LIST: '#stream ul:nth-child(1) li a',
-    EPISODE_LIST: '#stream ul:nth-child(4) li a',
-    YEARS: '.series-title small span',
-    IMDB: 'a.imdb-link',
+    SEASON_LIST: '#season-nav .nav-link',
+    EPISODE_LIST: '.episode-row',
+    META: '.series-hero__meta > a',
     SEASON_PAGE: {
-      EPISODE_NAME: '.seasonEpisodesList tbody tr .seasonEpisodeTitle',
+      EPISODE_NAME: '.episode-title-cell',
+      EPISODE_NUMBER: '.episode-number-cell',
+      EPISODE_ID: '.episode-eye',
     },
   },
 };

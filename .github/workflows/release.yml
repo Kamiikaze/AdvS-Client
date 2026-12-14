@@ -95,12 +95,20 @@ jobs:
         with:
           path: dist
 
-      - name: Create GitHub Release
+      - name: Create GitHub Release (Windows)
         uses: softprops/action-gh-release@v2
         with:
           name: AdvS-Client v${{ github.ref_name }}
           tag_name: ${{ github.ref_name }}
           body: ${{ steps.changelog.outputs.content }}
-          files: dist/**/*
+          files: dist/windows-latest-build/**/*
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Add Linux files
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          files: dist/ubuntu-latest-build/**/*
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
